@@ -1,0 +1,42 @@
+# AO Scraper Configuration
+
+# Crawling settings
+crawling:
+  # Maximum concurrent requests
+  max_concurrency: 3
+  
+  # Wait time between requests (seconds)
+  request_interval_min: 2
+  request_interval_max: 5
+  
+  # Page load timeout (seconds)
+  page_timeout: 30
+  
+  # Wait for dynamic content to load (seconds)
+  wait_after_load: 2
+  
+  # Retry settings
+  max_retries: 3
+  retry_delay: 5
+
+# Browser settings
+browser:
+  headless: true
+  # User agent rotation - helps with Cloudflare bypass
+  rotate_user_agent: true
+  # Enable stealth mode to avoid detection
+  stealth_mode: true
+  
+# Output settings
+output:
+  # Directory for scraped JSON files
+  directory: "scraped"
+  # Pretty print JSON files
+  pretty_print: true
+  
+# State management
+state:
+  # File to track scraped URLs
+  state_file: "scraped_urls.json"
+  # Whether to skip already scraped URLs
+  skip_existing: true

@@ -1,0 +1,19 @@
+[project]
+name = "ao-scraper"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "beautifulsoup4>=4.13.4",
+    "crawlee[playwright]>=0.6.12",
+    "pandas>=2.3.1",
+    "python-dotenv>=1.1.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-asyncio>=1.1.0",
+    "pyyaml>=6.0.2",
+]
