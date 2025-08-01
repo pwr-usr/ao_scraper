@@ -121,7 +121,7 @@ class JSONToCSVConverter:
         df = pd.DataFrame(rows, columns=columns)
         
         self.output_file.parent.mkdir(exist_ok=True)
-        df.to_csv(self.output_file, index=False, encoding='utf-8')
+        df.to_csv(self.output_file, index=False, encoding='utf-8-sig')
         
         print(f"\nConversion completed successfully!")
         print(f"Output file: {self.output_file}")
@@ -140,7 +140,14 @@ class JSONToCSVConverter:
 
 
 def main():
+    output_name = input("Enter output CSV filename (press Enter for 'products.csv'): ").strip()
+    if not output_name:
+        output_name = "products.csv"
+    elif not output_name.endswith('.csv'):
+        output_name += '.csv'
+    
     converter = JSONToCSVConverter()
+    converter.output_file = Path("output") / output_name
     converter.convert_to_csv()
 
 

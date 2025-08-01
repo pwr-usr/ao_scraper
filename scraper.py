@@ -9,6 +9,7 @@ import pandas as pd
 from bs4 import BeautifulSoup
 from crawlee.crawlers import PlaywrightCrawler, PlaywrightCrawlingContext
 from crawlee.configuration import Configuration
+from crawlee import ConcurrencySettings
 
 
 class AOScraper:
@@ -135,16 +136,27 @@ class AOScraper:
         if not urls_to_scrape:
             print("No new URLs to scrape")
             return
+        # Configure memory for 16GB system
         crawler_config = Configuration(
             headless=self.config["browser"]["headless"],
-            max_used_cpu_ratio=self.config["crawling"]["max_used_cpu_ratio"],
-            max_used_memory_ratio=self.config["crawling"]["max_used_memory_ratio"]
+            memory_mbytes=self.config["crawling"].get("memory_mbytes", 12288),  # 12GB for 16GB system
+            available_memory_ratio=self.config["crawling"].get("available_memory_ratio", 0.75)  # Use 75% of available memory
+        )
+        
+        # Configure concurrency settings
+        concurrency_settings = ConcurrencySettings(
+            min_concurrency=self.config["crawling"].get("min_concurrency", 1),
+            max_concurrency=self.config["crawling"].get("max_concurrency", 50),
+            desired_concurrency=self.config["crawling"].get("desired_concurrency", 10),
+            max_tasks_per_minute=self.config["crawling"].get("max_tasks_per_minute", float('inf'))
         )
         
         crawler = PlaywrightCrawler(
             configuration=crawler_config,
+            concurrency_settings=concurrency_settings,
             max_requests_per_crawl=len(urls_to_scrape),
             max_request_retries=self.config["crawling"]["max_retries"],
+            max_session_rotations=self.config["crawling"].get("max_session_rotations", 3),
             browser_type='chromium',
             use_session_pool=True
         )
