@@ -199,13 +199,15 @@ class AOScraper:
             # Save to file named by SKU
             sku = self._extract_sku(product_info['specifications'])
             if sku:
-                filename = f"{sku}.json"
+                # Sanitize SKU by replacing forward/back slashes with underscores
+                sanitized_sku = sku.replace('/', '_').replace('\\', '_')
+                filename = f"{sanitized_sku}.json"
             else:
                 # Fallback to URL-based naming
                 filename = f"{url.split('/')[-1].split('.')[0]}.json"
             
             filepath = self.output_dir / filename
-            with open(filepath, 'w') as f:
+            with open(filepath, 'w', encoding='utf-8') as f:
                 if self.config["output"]["pretty_print"]:
                     json.dump(product_info, f, indent=2, ensure_ascii=False)
                 else:

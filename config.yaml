@@ -3,7 +3,7 @@
 # Crawling settings
 crawling:
   # Maximum concurrent requests
-  max_concurrency: 3
+  max_concurrency: 8
   
   # Wait time between requests (seconds)
   request_interval_min: 2
@@ -16,7 +16,7 @@ crawling:
   wait_after_load: 2
   
   # Retry settings
-  max_retries: 3
+  max_retries: 1
   retry_delay: 5
 
 # Browser settings
