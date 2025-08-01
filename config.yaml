@@ -1,24 +1,28 @@
 # AO Scraper Configuration
-
+# Input settings
+Input:
+  file: "urls.csv"
 # Crawling settings
 crawling:
-  # Maximum concurrent requests
-  max_concurrency: 8
+  # Maximum concurrent requests (optimized for 16GB RAM)
+  max_concurrency: 10
   
-  # Wait time between requests (seconds)
-  request_interval_min: 2
-  request_interval_max: 5
+  # Wait time between requests (seconds) - reduced for faster scraping
+  request_interval_min: 1
+  request_interval_max: 2
   
   # Page load timeout (seconds)
   page_timeout: 30
   
   # Wait for dynamic content to load (seconds)
-  wait_after_load: 2
+  wait_after_load: 1
   
   # Retry settings
   max_retries: 1
   retry_delay: 5
 
+  max_used_cpu_ratio: 0.9       # Use up to 90% CPU
+  max_used_memory_ratio: 0.7    # Use up to 70% of system RAM (11.2GB of 16GB)
 # Browser settings
 browser:
   headless: true

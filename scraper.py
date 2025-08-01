@@ -21,7 +21,7 @@ class AOScraper:
         self.output_dir = Path(self.config["output"]["directory"])
         self.scraped_urls = self._load_state()
         self.output_dir.mkdir(exist_ok=True)
-        
+                
     def _load_config(self, config_path: str) -> dict:
         """Load configuration from YAML file."""
         with open(config_path, 'r') as f:
@@ -160,6 +160,8 @@ class AOScraper:
         # Configure crawler with advanced settings for Cloudflare bypass
         crawler_config = Configuration(
             headless=self.config["browser"]["headless"],
+            max_used_cpu_ratio=self.config["crawling"]["max_used_cpu_ratio"],
+            max_used_memory_ratio=self.config["crawling"]["max_used_memory_ratio"]
         )
         
         # Create crawler
@@ -168,7 +170,7 @@ class AOScraper:
             max_requests_per_crawl=len(urls_to_scrape),
             max_request_retries=self.config["crawling"]["max_retries"],
             browser_type='chromium',
-            use_session_pool=True,
+            use_session_pool=True
         )
         
         # Add pre-navigation hook for stealth
@@ -229,27 +231,38 @@ class AOScraper:
         print(f"Starting scraper for {len(urls_to_scrape)} URLs...")
         await crawler.run(urls_to_scrape)
         print("Scraping completed!")
+    
+    @classmethod
+    async def from_config(cls, config_path: str = "config.yaml"):
+        """Create scraper and run with URLs from config file."""
+        # Load config to get CSV path
+        with open(config_path, 'r') as f:
+            config = yaml.safe_load(f)
+        
+        csv_path = config["Input"]["file"]
+        
+        # Check if CSV exists
+        if not Path(csv_path).exists():
+            print(f"Please create a CSV file named '{csv_path}' with a column 'URL' containing AO product URLs")
+            return
+        
+        # Load URLs from CSV
+        df = pd.read_csv(csv_path)
+        if 'URL' not in df.columns:
+            print("CSV file must have a column named 'URL'")
+            return
+        
+        urls = df['URL'].dropna().tolist()
+        print(f"Found {len(urls)} URLs to scrape")
+        
+        # Create scraper and run
+        scraper = cls(config_path)
+        await scraper.scrape_urls(urls)
 
 
 async def main():
     """Main entry point for the scraper."""
-    # Load URLs from CSV
-    csv_path = "urls.csv"
-    if not Path(csv_path).exists():
-        print(f"Please create a CSV file named '{csv_path}' with a column 'URL' containing AO product URLs")
-        return
-    
-    df = pd.read_csv(csv_path)
-    if 'URL' not in df.columns:
-        print("CSV file must have a column named 'URL'")
-        return
-    
-    urls = df['URL'].dropna().tolist()
-    print(f"Found {len(urls)} URLs to scrape")
-    
-    # Initialize and run scraper
-    scraper = AOScraper()
-    await scraper.scrape_urls(urls)
+    await AOScraper.from_config()
 
 
 if __name__ == "__main__":
