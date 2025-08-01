@@ -1,0 +1,26 @@
+Input:
+  file: "urls.csv"
+
+crawling:
+  max_concurrency: 10
+  request_interval_min: 1
+  request_interval_max: 2
+  page_timeout: 30
+  wait_after_load: 1
+  max_retries: 1
+  retry_delay: 5
+  max_used_cpu_ratio: 0.9       # CPU limit
+  max_used_memory_ratio: 0.7    # RAM limit
+
+browser:
+  headless: true
+  rotate_user_agent: true       # Helps bypass Cloudflare
+  stealth_mode: true
+  
+output:
+  directory: "scraped"
+  pretty_print: true
+  
+state:
+  state_file: "scraped_urls.json"
+  skip_existing: true           # Resume capability

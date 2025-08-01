@@ -1,11 +1,5 @@
-# JSON to CSV Converter Configuration
-
-# Input settings
 input:
-  # Directory containing the JSON files to convert
   directory: "scraped"
 
-# Output settings  
 output:
-  # Path to the output CSV file
   file: "products.csv"
